@@ -1,4 +1,6 @@
-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { Exclude } from 'class-transformer';
+import { Column, CreateDateColumn, Entity, OneToOne, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { Profile } from './profile.entity';
 
 @Entity('users')
 export class User {
@@ -11,6 +13,7 @@ export class User {
   @Column({ unique: true, length: 150 })
   email: string;
 
+  @Exclude()
   @Column()
   password: string;
 
@@ -19,4 +22,7 @@ export class User {
 
   @UpdateDateColumn({ type: 'timestamptz', default: () => 'CURRENT_TIMESTAMP', name: 'updated_at' })
   updatedAt: Date;
+
+  @OneToOne(() => Profile, (profile) => profile.user, { cascade: true, eager: false })
+  profile: Profile;
 }

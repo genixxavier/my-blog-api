@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import * as bcrypt from 'bcrypt';
 import { User } from './entities/user.entity';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -24,15 +25,25 @@ export class UsersService {
     return user;
   }
 
-  create(dto: CreateUserDto): Promise<User> {
-    const user = this.usersRepository.create(dto);
+  async create(dto: CreateUserDto): Promise<User> {
+    const hashedPassword = await bcrypt.hash(dto.password, 10);
+    const user = this.usersRepository.create({
+      ...dto,
+      password: hashedPassword,
+    });
     return this.usersRepository.save(user);
   }
 
   async update(id: string, dto: UpdateUserDto): Promise<User> {
     const user = await this.findById(id);
-    Object.assign(user, dto);
-    return this.usersRepository.save(user);
+
+    const updateData = { ...dto };
+    if (dto.password) {
+      updateData.password = await bcrypt.hash(dto.password, 10);
+    }
+
+    const updatedUser = this.usersRepository.merge(user, updateData);
+    return this.usersRepository.save(updatedUser);
   }
 
   async delete(id: string): Promise<User> {
