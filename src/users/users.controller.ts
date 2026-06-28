@@ -3,6 +3,8 @@ import { UsersService } from './users.service';
 import { User } from './entities/user.entity';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { Profile } from './entities/profile.entity';
+import { Post as PostEntity } from '../posts/entities/post.entity';
 
 @Controller('users')
 export class UsersController {
@@ -31,5 +33,15 @@ export class UsersController {
   @Delete(':id')
   delete(@Param('id', ParseUUIDPipe) id: string): Promise<User> {
     return this.usersService.delete(id);
+  }
+
+  @Get(':id/profile')
+  findProfileByUserId(@Param('id', ParseUUIDPipe) id: string): Promise<Profile> {
+    return this.usersService.findProfileByUserId(id);
+  }
+
+  @Get(':id/posts')
+  findPostsByUserId(@Param('id', ParseUUIDPipe) id: string): Promise<PostEntity[]> {
+    return this.usersService.findPostsByUserId(id);
   }
 }

@@ -1,17 +1,12 @@
-import { IsEmail, IsOptional, IsString, MinLength } from 'class-validator';
+import { PartialType } from '@nestjs/mapped-types';
+import { IsOptional, ValidateNested } from 'class-validator';
+import { Type } from 'class-transformer';
+import { CreateUserDto } from './create-user.dto';
+import { UpdateProfileDto } from './update-profile.dto';
 
-export class UpdateUserDto {
-  @IsString()
+export class UpdateUserDto extends PartialType(CreateUserDto) {
   @IsOptional()
-  @MinLength(2)
-  name?: string;
-
-  @IsEmail()
-  @IsOptional()
-  email?: string;
-
-  @IsString()
-  @IsOptional()
-  @MinLength(3)
-  password?: string;
+  @ValidateNested()
+  @Type(() => UpdateProfileDto)
+  profile?: UpdateProfileDto;
 }
