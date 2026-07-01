@@ -2,10 +2,14 @@ import { Injectable } from '@nestjs/common';
 import { UsersService } from '@/users/users.service';
 import { User } from '@/users/entities/user.entity';
 import * as bcrypt from 'bcrypt';
+import { JwtService } from '@nestjs/jwt';
 
 @Injectable()
 export class AuthService {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(
+    private readonly usersService: UsersService,
+    private readonly jwtService: JwtService,
+  ) {}
 
   async validateUser(email: string, pass: string): Promise<Omit<User, 'password'> | null> {
     const user = await this.usersService.findByEmail(email);
@@ -19,5 +23,13 @@ export class AuthService {
       }
     }
     return null;
+  }
+
+  login(user: Omit<User, 'password'>): { user: Omit<User, 'password'>; access_token: string } {
+    const payload = { email: user.email, sub: user.id };
+    return {
+      user,
+      access_token: this.jwtService.sign(payload),
+    };
   }
 }
