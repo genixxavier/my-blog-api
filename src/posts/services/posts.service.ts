@@ -2,7 +2,6 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Post } from '../entities/post.entity';
-import { User } from '@/users/entities/user.entity';
 import { CreatePostDto } from '../dto/create-post.dto';
 import { UpdatePostDto } from '../dto/update-post.dto';
 
@@ -13,14 +12,14 @@ export class PostsService {
     private readonly postsRepository: Repository<Post>,
   ) {}
 
-  async create(dto: CreatePostDto): Promise<Post> {
+  async create(dto: CreatePostDto, userId: string): Promise<Post> {
     const post = this.postsRepository.create({
       title: dto.title,
       content: dto.content,
       isDraft: dto.isDraft ?? true,
       published: dto.published ?? false,
       coverImageUrl: dto.coverImageUrl,
-      author: { id: dto.userId },
+      author: { id: userId },
       categories: dto.categoryIds?.map((id) => ({ id })) || [],
     });
 
@@ -44,10 +43,6 @@ export class PostsService {
 
   async update(id: string, dto: UpdatePostDto): Promise<Post> {
     const post = await this.findOne(id);
-
-    if (dto.userId) {
-      post.author = { id: dto.userId } as User;
-    }
 
     this.postsRepository.merge(post, dto);
 

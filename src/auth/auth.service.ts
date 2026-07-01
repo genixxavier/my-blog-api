@@ -3,6 +3,7 @@ import { UsersService } from '@/users/users.service';
 import { User } from '@/users/entities/user.entity';
 import * as bcrypt from 'bcrypt';
 import { JwtService } from '@nestjs/jwt';
+import { PayloadToken } from './models/payload.model';
 
 @Injectable()
 export class AuthService {
@@ -26,7 +27,7 @@ export class AuthService {
   }
 
   login(user: Omit<User, 'password'>): { user: Omit<User, 'password'>; access_token: string } {
-    const payload = { email: user.email, sub: user.id };
+    const payload: PayloadToken = { email: user.email, sub: user.id };
     return {
       user,
       access_token: this.jwtService.sign(payload),

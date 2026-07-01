@@ -1,15 +1,22 @@
-import { Controller, Get, Post, Body, Param, Delete, Put, ParseUUIDPipe } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Delete, Put, ParseUUIDPipe, UseGuards, Request } from '@nestjs/common';
+import { Request as ExpressRequest } from 'express';
 import { PostsService } from '../services/posts.service';
 import { CreatePostDto } from '../dto/create-post.dto';
 import { UpdatePostDto } from '../dto/update-post.dto';
+import { AuthGuard } from '@nestjs/passport';
+
+interface RequestWithUser extends ExpressRequest {
+  user: { userId: string; email: string };
+}
 
 @Controller('posts')
 export class PostsController {
   constructor(private readonly postsService: PostsService) {}
 
+  @UseGuards(AuthGuard('jwt'))
   @Post()
-  create(@Body() createPostDto: CreatePostDto) {
-    return this.postsService.create(createPostDto);
+  create(@Body() createPostDto: CreatePostDto, @Request() req: RequestWithUser) {
+    return this.postsService.create(createPostDto, req.user.userId);
   }
 
   @Get()

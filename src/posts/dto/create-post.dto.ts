@@ -22,10 +22,6 @@ export class CreatePostDto {
   @IsOptional()
   coverImageUrl?: string;
 
-  @IsUUID()
-  @IsNotEmpty()
-  userId: string;
-
   @IsArray()
   @IsOptional()
   @IsUUID('all', { each: true })
