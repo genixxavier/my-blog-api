@@ -8,4 +8,6 @@ export interface Env {
   JWT_SECRET: string;
   JWT_EXPIRES_IN: string;
   OPENAI_API_KEY: string;
+  AI_PROVIDER?: string;
+  GEMINI_API_KEY?: string;
 }

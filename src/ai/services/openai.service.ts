@@ -2,12 +2,14 @@ import { Injectable } from '@nestjs/common';
 import OpenAI from 'openai';
 import { ConfigService } from '@nestjs/config';
 import { Env } from '../../env.model';
+import { AiService } from '../interfaces/ai-service.interface';
 
 @Injectable()
-export class OpenaiService {
+export class OpenaiService extends AiService {
   private openai: OpenAI;
 
   constructor(configService: ConfigService<Env>) {
+    super();
     const apiKey = configService.get('OPENAI_API_KEY', { infer: true });
     if (!apiKey) {
       throw new Error('OPENAI_API_KEY is not set');
