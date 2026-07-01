@@ -7,4 +7,5 @@ export interface Env {
   DB_NAME: string;
   JWT_SECRET: string;
   JWT_EXPIRES_IN: string;
+  OPENAI_API_KEY: string;
 }

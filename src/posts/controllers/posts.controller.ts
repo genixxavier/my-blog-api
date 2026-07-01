@@ -34,6 +34,12 @@ export class PostsController {
     return this.postsService.update(id, updatePostDto);
   }
 
+  @UseGuards(AuthGuard('jwt'))
+  @Put(':id/publish')
+  publish(@Param('id', ParseUUIDPipe) id: string, @Request() req: RequestWithUser) {
+    return this.postsService.publish(id, req.user.userId);
+  }
+
   @Delete(':id')
   remove(@Param('id', ParseUUIDPipe) id: string) {
     return this.postsService.remove(id);

@@ -16,8 +16,11 @@ export class Post {
   @Column({ type: 'boolean', default: true, name: 'is_draft' })
   isDraft: boolean;
 
-  @Column({ type: 'varchar', length: 100, nullable: true })
+  @Column({ type: 'varchar', length: 800, nullable: true })
   coverImageUrl?: string;
+
+  @Column({ type: 'text', nullable: true })
+  summary?: string;
 
   @Column({ default: false })
   published: boolean;
