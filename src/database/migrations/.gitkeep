@@ -1,0 +1,4 @@
+# Carpeta de migraciones de TypeORM
+# Los archivos de migración generados por el CLI se guardarán aquí.
+# No editar migraciones manualmente, dejar que TypeORM las genere con:
+#   npm run migration:generate -- src/database/migrations/NombreDeLaMigracion

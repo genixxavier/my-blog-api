@@ -1,4 +1,6 @@
-import { IsEmail, IsNotEmpty, IsString, MinLength } from 'class-validator';
+import { IsEmail, IsNotEmpty, IsOptional, IsString, MinLength, ValidateNested } from 'class-validator';
+import { Type } from 'class-transformer';
+import { CreateProfileDto } from './create-profile.dto';
 
 export class CreateUserDto {
   @IsString()
@@ -14,4 +16,9 @@ export class CreateUserDto {
   @IsNotEmpty()
   @MinLength(3)
   password: string;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => CreateProfileDto)
+  profile?: CreateProfileDto;
 }

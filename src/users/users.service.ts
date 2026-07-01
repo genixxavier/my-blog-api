@@ -4,7 +4,7 @@ import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { User } from './entities/user.entity';
 import { Profile } from './entities/profile.entity';
-import { Post } from '../posts/entities/post.entity';
+import { Post } from '@/posts/entities/post.entity';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 
@@ -35,14 +35,17 @@ export class UsersService {
   async create(dto: CreateUserDto): Promise<User> {
     const hashedPassword = await bcrypt.hash(dto.password, 10);
 
-    // Se crea un perfil vacío automáticamente al registrar el usuario.
-    // Gracias a cascade: true en la relación OneToOne de User,
-    // TypeORM persistirá ambas entidades en una sola llamada a save().
-    // Usamos el `name` del DTO como valor inicial del `firstName` del perfil.
-    const profile = this.profilesRepository.create({ firstName: dto.name });
+    // Se crea el perfil con firstName por defecto desde `name`.
+    // Si el request incluye datos de profile, se mezclan encima.
+    const profile = this.profilesRepository.create({
+      firstName: dto.name,
+      ...dto.profile,
+    });
 
+    const userFields = { ...dto };
+    delete userFields.profile;
     const user = this.usersRepository.create({
-      ...dto,
+      ...userFields,
       password: hashedPassword,
       profile,
     });
@@ -94,5 +97,11 @@ export class UsersService {
       throw new NotFoundException(`User with ID "${id}" not found`);
     }
     return user.posts;
+  }
+
+  findByEmail(email: string): Promise<User | null> {
+    return this.usersRepository.findOne({
+      where: { email },
+    });
   }
 }

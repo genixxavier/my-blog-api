@@ -4,7 +4,7 @@ import { User } from './entities/user.entity';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { Profile } from './entities/profile.entity';
-import { Post as PostEntity } from '../posts/entities/post.entity';
+import { Post as PostEntity } from '@/posts/entities/post.entity';
 
 @Controller('users')
 export class UsersController {
